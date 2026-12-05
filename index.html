@@ -85,6 +85,24 @@
         footer a:hover {
             text-decoration: underline;
         }
+        #mute-btn {
+            position: fixed;
+            bottom: 80px;
+            right: 20px;
+            padding: 12px 20px;
+            font-size: 16px;
+            font-weight: 600;
+            color: #c1ff72;
+            background-color: #ff66c4;
+            border: 1px solid #444;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        #mute-btn:hover {
+            background-color: #ff66c4;
+        }
     </style>
 </head>
 <body>
@@ -110,6 +128,14 @@
             </div>
         </div>
     </div>
+
+<audio id="bg-music" loop>
+    <source src="Music/zzz.mp3" type="audio/mpeg">
+    Your browser does not support the audio element.
+</audio>
+
+  <!-- Mute / Unmute Toggle Button -->
+  <button id="mute-btn" type="button">🔊 Play / Mute</button>
 
     <footer>
         Visit our Instagram at <a href="https://www.instagram.com/jobbr.date/" target="_blank" rel="noopener noreferrer">this link</a> and email us with any questions here: <a href="mailto:support@jobbr.date">support@jobbr.date</a>
@@ -147,6 +173,50 @@
         updateCountdown();
         // Update every 1 second
         const timerInterval = setInterval(updateCountdown, 1000);
+
+        //audio code
+
+            const audio = document.getElementById('bg-music');
+    const muteBtn = document.getElementById('mute-btn');
+    let hasInteracted = false;
+
+    // Set default volume (0.0 to 1.0)
+    audio.volume = 0.5;
+
+    function updateButton() {
+      if (audio.paused || audio.muted) {
+        muteBtn.textContent = '🔇 Unmute';
+      } else {
+        muteBtn.textContent = '🔊 Mute';
+      }
+    }
+
+    // Modern browsers block unmuted autoplay until the user clicks anywhere on the page
+    function startAudioOnFirstInteraction() {
+      if (!hasInteracted) {
+        hasInteracted = true;
+        audio.play().then(updateButton).catch(() => {
+          // Playback blocked until explicit button click
+        });
+      }
+    }
+
+    // Start playing when user clicks anywhere on the page
+    document.addEventListener('click', startAudioOnFirstInteraction, { once: true });
+
+    // Toggle mute or start playback on button click
+    muteBtn.addEventListener('click', (event) => {
+      event.stopPropagation(); // Prevent triggering the document click listener twice
+      hasInteracted = true;
+
+      if (audio.paused) {
+        audio.muted = false;
+        audio.play();
+      } else {
+        audio.muted = !audio.muted;
+      }
+      updateButton();
+    });
     </script>
 
 </body>
